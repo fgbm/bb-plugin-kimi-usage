@@ -285,9 +285,10 @@ function collectWindows(usages: Record<string, unknown>): HostWindow[] {
 async function readPlanLabel(
   token: string,
   baseUrl: string,
+  requireFresh = false,
 ): Promise<string | null> {
   const now = Date.now();
-  if (profileCache !== null && now - profileCache.at < PROFILE_TTL_MS) {
+  if (!requireFresh && profileCache !== null && now - profileCache.at < PROFILE_TTL_MS) {
     return profileCache.label;
   }
   try {
@@ -299,7 +300,7 @@ async function readPlanLabel(
       },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-    if (!response.ok) return profileCache?.label ?? null;
+    if (!response.ok) return requireFresh ? null : profileCache?.label ?? null;
     const payload: unknown = await response.json();
     if (typeof payload !== "object" || payload === null) return null;
     const level = (payload as Record<string, unknown>)["user_level_name"];
@@ -308,7 +309,7 @@ async function readPlanLabel(
     profileCache = { at: now, label };
     return label;
   } catch {
-    return profileCache?.label ?? null;
+    return requireFresh ? null : profileCache?.label ?? null;
   }
 }
 
@@ -384,6 +385,19 @@ async function readUsage(refresh: boolean): Promise<HostUsageResult> {
       ? (payload as { usages?: unknown }).usages
       : null;
   if (typeof usages !== "object" || usages === null) {
+    // Kimi omits quota windows for its Free plan. Check the current profile
+    // so a cached Free label cannot hide an error for a different account.
+    const planLabel = await readPlanLabel(token, config.baseUrl, true);
+    if (planLabel?.toLowerCase() === "free") {
+      return {
+        status: "ok",
+        message: null,
+        baseUrl: config.baseUrl,
+        planLabel,
+        windows: [],
+        observedAt: Date.now(),
+      };
+    }
     return {
       status: "error",
       message: "Kimi usage response had no usages object.",

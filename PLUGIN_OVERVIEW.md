@@ -7,7 +7,8 @@ quota stay invisible until you visit the vendor's site.
 
 This plugin adds the row. It shows every window the Kimi API reports — the
 5-hour limit, a weekly or daily window when the plan has one, and the monthly
-quota — with the percentage used and the reset time.
+quota — with the percentage used and the reset time. When Kimi confirms a Free
+plan without quota windows, the row shows a Free badge.
 
 ## How it reads the plan
 

@@ -13,7 +13,8 @@ import { hostContract, type HostUsageResult } from "./contract.js";
 /** Provider id used for grouping in the usage view. The built-in view falls
  * back to the provider id as the visible name when the provider itself does not
  * advertise usage support, so this string is what the user reads. */
-const PROVIDER_ID = "Kimi Code";
+// Provider icon registrations accept letters, digits, underscores, and dashes.
+const PROVIDER_ID = "Kimi";
 /** Resource ids are namespaced and versioned so a changed payload shape gets a
  * fresh cache entry instead of a stale one. */
 const RESOURCE_PREFIX = "host:v2:";

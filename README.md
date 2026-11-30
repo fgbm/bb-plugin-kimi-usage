@@ -23,7 +23,8 @@ discovers on any loaded plugin.
   (`https://api.kimi.ai/coding/v1` or `https://api.kimi.com/coding/v1`).
 
 Reported windows: the 5-hour window, a weekly/daily window when the API
-reports one, and the monthly quota.
+reports one, and the monthly quota. When Kimi confirms the Free plan and
+returns no quota windows, the panel shows a Free badge.
 
 ## Requirements
 
